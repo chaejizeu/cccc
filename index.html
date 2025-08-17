@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flip Clock</title>
+  <!-- Orbitron Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #000;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .clock {
+      display: flex;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    .unit-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .flip-card {
+      background: #fff;
+      color: #000;
+      font-weight: bold;
+      font-size: 15px;
+      width: 60px;
+      height: 80px;
+      border-radius: 8px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+      position: relative;
+      overflow: hidden;
+    }
+    .flip-card-inner {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s ease-in-out;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipping .flip-card-inner {
+      transform: rotateX(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 15px;
+    }
+    .flip-card-back {
+      transform: rotateX(180deg);
+    }
+    .label {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 5px;
+    }
+    .ampm {
+      font-size: 15px;
+      font-weight: bold;
+      margin-left: 10px;
+      background: #fff;
+      color: #000;
+      border-radius: 8px;
+      width: 50px;
+      height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock">
+    <div class="unit-container">
+      <div class="flip-card" id="hourCard">
+        <div class="flip-card-inner">
+          <div class="flip-card-front" id="hours">12</div>
+          <div class="flip-card-back"></div>
+        </div>
+      </div>
+      <div class="label">HRS</div>
+    </div>
+    <div class="unit-container">
+      <div class="flip-card" id="minuteCard">
+        <div class="flip-card-inner">
+          <div class="flip-card-front" id="minutes">00</div>
+          <div class="flip-card-back"></div>
+        </div>
+      </div>
+      <div class="label">MIN</div>
+    </div>
+    <div class="unit-container">
+      <div class="flip-card" id="secondCard">
+        <div class="flip-card-inner">
+          <div class="flip-card-front" id="seconds">00</div>
+          <div class="flip-card-back"></div>
+        </div>
+      </div>
+      <div class="label">SEC</div>
+    </div>
+    <div class="ampm" id="ampm">AM</div>
+  </div>
+  <script>
+    function pad(num) {
+      return num < 10 ? '0' + num : num;
+    }
+    function updateFlip(cardId, newValue) {
+      const card = document.getElementById(cardId + 'Card');
+      const front = card.querySelector('.flip-card-front');
+      const back = card.querySelector('.flip-card-back');
+      if (front.textContent !== newValue) {
+        back.textContent = newValue;
+        card.classList.add('flipping');
+        setTimeout(() => {
+          front.textContent = newValue;
+          card.classList.remove('flipping');
+        }, 600);
+      }
+    }
+    function updateClock() {
+      const now = new Date();
+      let hrs = now.getHours();
+      const mins = now.getMinutes();
+      const secs = now.getSeconds();
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      hrs = hrs % 12;
+      hrs = hrs ? hrs : 12; // Convert 0 to 12
+      updateFlip('hour', pad(hrs));
+      updateFlip('minute', pad(mins));
+      updateFlip('second', pad(secs));
+      document.getElementById('ampm').textContent = ampm;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>
